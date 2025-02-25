@@ -1,0 +1,31 @@
+/* Styles for the Product List Page */
+body {
+    font-family: Arial, sans-serif;
+}
+.product-list {
+    display: flex;
+    flex-wrap: wrap;
+}
+.product {
+    width: 200px;
+    margin: 10px;
+    padding: 10px;
+    border: 1px solid #ccc;
+}
+
+/* Media Queries for Responsive Design */
+@media (max-width: 768px) {
+    .product-list {
+        flex-direction: column;
+    }
+    .product {
+        width: 100%;
+        margin: 5px 0;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .product {
+        width: 45%;
+    }
+}
