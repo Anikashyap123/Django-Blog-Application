@@ -1,0 +1,3 @@
+- [x] Add validation in blog/views.py newpost function to check for title and content
+- [x] Clean up blog/templates/blog/newpost.html by removing duplicate input fields
+- [x] Test the newpost page to ensure no IntegrityError

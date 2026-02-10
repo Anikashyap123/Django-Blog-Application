@@ -1,0 +1,73 @@
+from django.shortcuts import render, redirect
+from django.http import HttpResponse
+from . import models
+from .models import Post
+from django.contrib.auth.models import User
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+
+# Create your views here.
+def test(request):
+    return render(request, 'blog/base.html')
+
+def user_login(request):
+    if request.method == 'POST':
+        # Process login form data here
+        username = request.POST.get('uname')
+        password = request.POST.get('upassword')
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request, user)
+            return redirect('/home')
+        else:
+            return redirect('/login')
+    return render(request, 'blog/login.html')
+
+def signup(request):
+    if request.method == 'POST':
+        # Process signup form data here
+       name = request.POST.get('uname')
+       email = request.POST.get('uemail')
+       password = request.POST.get('upassword')
+       if User.objects.filter(username=name).exists():
+           return render(request, 'blog/signup.html', {'error': 'Username already exists'})
+       try:
+           newUser = User.objects.create_user(username=name, email=email, password=password)
+           newUser.save()
+           return redirect('/login')
+       except Exception as e:
+           return render(request, 'blog/signup.html', {'error': 'An error occurred during signup'})
+    return render(request, 'blog/signup.html')
+       
+
+@login_required
+def home(request):
+    context = {
+        'posts': Post.objects.all()
+    }
+    return render(request, 'blog/home.html', context)
+
+
+@login_required
+def newpost(request):
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        content = request.POST.get('content')
+        if not title or not content or content.strip() == '':
+            return render(request, 'blog/newpost.html', {'error': 'Title and content are required.'})
+        npost = models.Post(title=title, content=content, author=request.user)
+        npost.save()
+        return redirect('/home')
+    return render(request, 'blog/newpost.html')
+        
+
+
+def myPost(request):
+    context = {
+        'posts': Post.objects.filter(author=request.user)
+    }
+    return render(request, 'blog/mypost.html', context)
+
+def signout(request):
+    logout(request)
+    return redirect('/login')
